@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+# 영상은 올리지 않는다 (원본·테스트·데모 모두). 키포인트(npz)만 올린다.
+*.avi
+*.mp4
+*.mov
+*.MOV
+data/raw_videos/
+data/test_videos/
+data/output/
+~$*.pptx
