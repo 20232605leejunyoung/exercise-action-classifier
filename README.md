@@ -66,9 +66,25 @@ pip install -r requirements.txt
 가장 자주 헷갈린 쌍은 **jumping_jack → lunge / squat**. 실패 영상을 다시 보면 대부분 MediaPipe 가 운동하는 사람이 아닌
 **옆에 서 있는 사람을 추적**한 경우였다(g06, g08). 자세한 분석은 보고서 참고.
 
-## 5. 테스트 (직접 촬영 영상)
+## 5. 테스트 (처음 보는 영상 6개)
 
-<!-- TEST_RESULTS -->
+학습·검증·설정 선택에 쓰지 않은 인터넷 공개 운동 영상 6개 (UCF101 에 없는 사람·장소·카메라). 영상 파일은 레포에 넣지 않고 키포인트만 넣었다.
+
+| 영상 | 정답 | 최종 E4 | 베이스라인 E0 |
+|---|---|---|---|
+| squat_front | squat | squat (1.00) | squat (1.00) |
+| squat_side | squat | squat (1.00) | squat (1.00) |
+| lunge_front | lunge | lunge (1.00) | lunge (1.00) |
+| lunge_side | lunge | lunge (1.00) | lunge (1.00) |
+| jumping_jack_front | jumping_jack | jumping_jack (0.86) | jumping_jack (0.86) |
+| jumping_jack_variants | jumping_jack | **squat (0.65)** | **squat (0.90)** |
+
+- 영상 정확도: 최종 5/6, 베이스라인 5/6 (창 단위 0.76 vs 0.70)
+- 실패 1개는 점핑잭 변형 8가지를 이어 붙인 영상 — 기본형·4번 변형만 맞히고 나머지는 스쿼트로 예측 (`results/figures/fig_test_failure.png`)
+- 데모: `python scripts/p4_demo_video.py --all` → `python scripts/p7_make_demo_montage.py` (`data/output/demo/final_demo.mp4`)
+
+테스트 영상 출처:
+- 추가 예정 (영상 URL)
 
 ## 폴더 구조
 

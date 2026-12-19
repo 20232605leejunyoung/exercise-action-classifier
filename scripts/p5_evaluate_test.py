@@ -1,7 +1,7 @@
 """
 p5_evaluate_test.py
 ---------------------------------------------------------------
-직접 촬영한 테스트 영상(data/test_keypoints, 학습·검증에 전혀 쓰지 않음)으로
+테스트 영상(data/test_keypoints, 학습·검증에 전혀 쓰지 않음)으로
 최종 모델과 베이스라인을 평가한다.
 
 출력: results/test_predictions.csv, results/test_confusion_<model>.png, results/test_timeline.png
@@ -46,7 +46,7 @@ def main():
             if tag == "final":
                 timelines[v["name"]] = prob[m]
         cm = confusion_matrix(yt, yp, labels=[0, 1, 2])
-        save_cm(cm, RES / f"test_confusion_{tag}.png", f"Test (own videos) - {tag}")
+        save_cm(cm, RES / f"test_confusion_{tag}.png", f"Test (unseen videos) - {tag}")
         print(f"{tag:8s} test video acc {(yp == yt).mean():.3f} ({(yp == yt).sum()}/{len(yt)})  "
               f"window acc {(prob.argmax(1) == y).mean():.3f}  cm={cm.tolist()}")
     df = pd.DataFrame(rows)

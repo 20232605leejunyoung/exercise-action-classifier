@@ -1,0 +1,13 @@
+﻿model,video,truth,pred,conf,window_acc,p_jumping_jack,p_lunge,p_squat
+final,jumping_jack/jumping_jack_front,jumping_jack,jumping_jack,0.859,0.857,0.859,0.141,0.0
+final,jumping_jack/jumping_jack_variants,jumping_jack,squat,0.652,0.271,0.288,0.06,0.652
+final,lunge/lunge_front,lunge,lunge,1.0,1.0,0.0,1.0,0.0
+final,lunge/lunge_side,lunge,lunge,1.0,1.0,0.0,1.0,0.0
+final,squat/squat_front,squat,squat,1.0,1.0,0.0,0.0,1.0
+final,squat/squat_side,squat,squat,1.0,1.0,0.0,0.0,1.0
+baseline,jumping_jack/jumping_jack_front,jumping_jack,jumping_jack,0.857,0.857,0.857,0.143,0.0
+baseline,jumping_jack/jumping_jack_variants,jumping_jack,squat,0.898,0.088,0.094,0.008,0.898
+baseline,lunge/lunge_front,lunge,lunge,1.0,1.0,0.0,1.0,0.0
+baseline,lunge/lunge_side,lunge,lunge,1.0,1.0,0.0,1.0,0.0
+baseline,squat/squat_front,squat,squat,1.0,1.0,0.0,0.0,1.0
+baseline,squat/squat_side,squat,squat,1.0,1.0,0.0,0.0,1.0

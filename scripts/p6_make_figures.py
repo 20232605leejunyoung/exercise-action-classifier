@@ -131,8 +131,32 @@ def error_causes():
     print(t)
 
 
+def fig_test_failure():
+    """테스트 실패 영상(점핑잭 변형 모음)의 시간별 예측 — 어떤 변형에서 틀렸는지"""
+    from utils.action_lib import load_bundle, predict_proba
+    v = [v for v in load_split("test") if v["name"].endswith("jumping_jack_variants")][0]
+    model, cfg, mu, sd = load_bundle(ROOT / "checkpoints" / "final_model.pt")
+    cfg.stride = 5
+    X, _, _ = build_xy([v], cfg)
+    p = predict_proba(model, X, mu, sd)
+    x = (np.arange(len(p)) * 5 + 15) / 25.0
+    fig, ax = plt.subplots(figsize=(11, 2.2))
+    bottom = np.zeros(len(p))
+    for k, (c, col) in enumerate(zip(CLASSES, ["#3cb44b", "#1e8ce6", "#c846c8"])):
+        ax.fill_between(x, bottom, bottom + p[:, k], color=col, step="mid", lw=0, label=c)
+        bottom += p[:, k]
+    # 영상 자막에 나오는 변형 이름 (프레임을 직접 보고 시점 확인)
+    for t, name in [(4, "1 기본"), (13, "2 두 손 모아"), (19, "3 팔꿈치 뒤로"), (27, "4 팔꿈치 아래로"),
+                    (35, "5 주먹 만세"), (42, "6 한쪽씩 만세"), (48, "7 두 팔 쭉쭉"), (55, "8 양팔 벌려")]:
+        ax.text(t, 1.04, name, ha="center", fontsize=8.5)
+    ax.set_xlim(0, x[-1]); ax.set_ylim(0, 1); ax.set_yticks([0, 1]); ax.set_ylabel("확률")
+    ax.set_xlabel("시간 (초)")
+    ax.legend(ncol=3, fontsize=8, loc="upper right", bbox_to_anchor=(1, -0.25))
+    plt.tight_layout(); plt.savefig(FIG / "fig_test_failure.png", dpi=170, bbox_inches="tight"); plt.close()
+
+
 if __name__ == "__main__":
     for f in sys.argv[1:] or ["fig_samples", "fig_experiments", "fig_failures", "fig_data_stats", "fig_curves",
-                              "error_causes"]:
+                              "error_causes", "fig_test_failure"]:
         globals()[f]()
         print("saved", f)

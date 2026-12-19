@@ -318,11 +318,12 @@ def d4_split(prs, T, ex, st, test):
         "지표: 영상 단위 정확도 (창 확률 평균 → argmax), 폴드 평균 ± 표준편차",
         "최종 모델: 설정을 확정한 뒤 25개 그룹 전체로 다시 학습 (30 epoch)",
     ], size=10.5)
-    titled_card(s, 7.0, 5.0, 5.73, 2.15, "테스트 세트 — 직접 촬영", [
-        tline,
-        "UCF101 과 사람·장소·카메라(휴대폰)가 모두 다름",
-        "학습·검증·설정 선택에 전혀 쓰지 않고, 최종 모델 확정 후 한 번만 평가",
-    ], size=10.5)
+    titled_card(s, 7.0, 5.0, 5.73, 2.15, "테스트 세트 — 공개 운동 영상", [
+        tline + " (정면·측면·변형 동작 포함)",
+        "직접 촬영 대신 인터넷 공개 영상 사용 — 출처는 README",
+        "UCF101 에 없는 사람·장소·카메라 (세로 휴대폰 영상)",
+        "학습·검증·설정 선택에 쓰지 않고, 최종 모델 확정 후 한 번만 평가",
+    ], size=10)
 
 
 def m1_model(prs, T, ex, st):
@@ -547,29 +548,42 @@ def a2_failures(prs, T, ex, st, causes):
 
 
 def a3_test(prs, T, ex, st, test):
-    s = body_slide(prs, T, 3, "직접 촬영한 테스트 영상 결과",
-                   "학습에 쓰지 않은 사람·장소·카메라에서의 성능 (최종 모델과 베이스라인 비교)")
+    s = body_slide(prs, T, 3, "처음 보는 영상(테스트) 결과",
+                   "학습에 쓰지 않은 사람·장소·카메라 영상 6개 — 기본 동작은 모두 맞혔고, 점핑잭 변형 모음 1개를 틀렸다")
     if test is None:
         b = add_box(s, 0.6, 2.4, 12.13, 4.75, fill=TINT, line=LINE)
-        box_text(b, ["테스트 영상 촬영 후 자동으로 채워짐",
+        box_text(b, ["테스트 영상을 넣은 뒤 자동으로 채워짐",
                      "python scripts/p1_1_extract_keypoints.py --split test  →  python scripts/p5_evaluate_test.py"],
                  size=14, color=MUTED)
         return
     f, b_ = test[test.model == "final"], test[test.model == "baseline"]
     accf, accb = (f.truth == f.pred).mean(), (b_.truth == b_.pred).mean()
-    pic(s, RES / "test_confusion_final.png", 0.6, 2.35, 3.6, 3.15)
-    pic(s, RES / "test_confusion_baseline.png", 4.3, 2.35, 3.6, 3.15)
-    caption(s, 0.6, 5.5, 3.6, f"최종 E4 — {accf:.2f} ({(f.truth == f.pred).sum()}/{len(f)})")
-    caption(s, 4.3, 5.5, 3.6, f"베이스라인 E0 — {accb:.2f} ({(b_.truth == b_.pred).sum()}/{len(b_)})")
-    rows = [["영상", "정답", "예측", "확신도", "창 정답률"]]
+    pic(s, RES / "test_confusion_final.png", 0.6, 2.3, 2.65, 2.3)
+    pic(s, RES / "test_confusion_baseline.png", 3.3, 2.3, 2.65, 2.3)
+    caption(s, 0.6, 4.6, 2.65, f"최종 E4 — {(f.truth == f.pred).sum()}/{len(f)}")
+    caption(s, 3.3, 4.6, 2.65, f"베이스라인 E0 — {(b_.truth == b_.pred).sum()}/{len(b_)}")
+    rows = [["영상", "정답", "예측", "확신도 (E4 / E0)", "창 정답률 (E4 / E0)"]]
     fills = {}
+    bmap = b_.set_index("video")
     for k, r in enumerate(f.itertuples(), 1):
-        rows.append([r.video.split("/")[-1][:22], r.truth, r.pred, f"{r.conf:.2f}", f"{r.window_acc:.2f}"])
+        rb = bmap.loc[r.video]
+        rows.append([r.video.split("/")[-1], r.truth, r.pred, f"{r.conf:.2f} / {rb.conf:.2f}",
+                     f"{r.window_acc:.2f} / {rb.window_acc:.2f}"])
         if r.truth != r.pred:
             fills[k] = RGBColor(0xFD, 0xEE, 0xE8)
-    rh = min(0.32, 3.2 / len(rows))
-    add_table(s, 8.1, 2.35, rows, [1.75, 0.95, 0.95, 0.65, 0.73], row_h=rh, size=8.5, fills=fills)
-    pic(s, RES / "test_timeline.png", 0.6, 5.85, 12.13, 1.3)
+    add_table(s, 6.15, 2.3, rows, [2.2, 1.05, 0.95, 1.15, 1.23], row_h=0.3, size=8.5, fills=fills)
+    wrong = f[f.truth != f.pred]
+    if len(wrong):
+        w, wb = wrong.iloc[0], bmap.loc[wrong.iloc[0].video]
+        bullets(s, 6.15, 4.5, 6.6, 0.75, [
+            ("확신도", f"둘 다 틀렸지만 E4 는 {w.conf:.2f} 로 덜 확신하며 틀림 (E0 {wb.conf:.2f}) · 창 정답률 {w.window_acc:.2f} vs {wb.window_acc:.2f}"),
+        ], size=9.5)
+    pic(s, "fig_test_failure.png", 0.6, 5.0, 12.13, 1.6)
+    add_text(s, 0.6, 6.62, 12.13, 0.55, [[
+        ("실패 영상 다시 보기  ", {"bold": True, "color": BLUE}),
+        ("점핑잭 변형 8가지를 이어 붙인 영상. 1번(기본)·4번만 점핑잭으로 맞히고 나머지 변형은 스쿼트로 예측 — "
+         "UCF101 점핑잭은 기본형 위주라 팔 동작이 바뀌면 일반화하지 못함 (데이터 쪽 원인: 라벨 정의·분포). "
+         "CV 실패 ④(팔을 벌린 스쿼트 → 점핑잭)와 같은 종류의 실패.", {})]], size=9.5)
 
 
 def a4_vis(prs, T, ex, st, test):
@@ -577,7 +591,8 @@ def a4_vis(prs, T, ex, st, test):
                    "무엇으로 분류했는지, 언제 틀렸는지, 얼마나 확신하는지를 한 화면에 표시")
     demo = FIG / "fig_demo_test.png"
     pic(s, demo if demo.exists() else FIG / "fig_demo_ucf.png", 0.6, 2.35, 7.6, 4.0, center=False)
-    caption(s, 0.6, 6.4, 7.6, "scripts/p4_demo_video.py 출력 화면 캡처")
+    caption(s, 0.6, 6.4, 7.6, ("테스트 영상(점핑잭 변형 모음) 데모 캡처 — 왼쪽: 맞힌 순간(1번 기본형), 오른쪽: 틀린 순간(2번 변형)"
+                               if demo.exists() else "scripts/p4_demo_video.py 출력 화면 캡처"))
     items = [("① 상단 바", "현재 시점 예측 클래스 + 확신도. 색 = 클래스"),
              ("② 스켈레톤", "MediaPipe 이미지 좌표 관절을 영상 위에 그림 — 추적 대상이 맞는지 바로 보임"),
              ("③ 확률 막대", "세 클래스 확률. 프레임 t 의 확률 = t 를 포함하는 창(stride 5)들의 평균"),
@@ -631,7 +646,7 @@ def r1_repro(prs, T, ex, st):
     tb.text_frame.paragraphs[0].runs[-1].hyperlink.address = REPO_URL
     rows = [["폴더 / 파일", "내용"],
             ["data/raw_keypoints/", "UCF101 361개 영상 키포인트 (npz, 제공 형식)"],
-            ["data/test_keypoints/", "직접 촬영 테스트 영상 키포인트"],
+            ["data/test_keypoints/", "테스트 영상 6개 키포인트"],
             ["data/ucf101_manifest.csv", "영상 ↔ 클래스 ↔ 그룹 (라벨)"],
             ["utils/action_lib.py", "전처리 · 모델 · 학습/평가"],
             ["scripts/ p0 ~ p6", "다운로드 · 추출 · 실험 · 학습 · 데모"],
@@ -654,6 +669,7 @@ def r1_repro(prs, T, ex, st):
         "",
         "# 4) 데모 영상 → data/output/demo/",
         "python scripts/p4_demo_video.py --all",
+        "python scripts/p7_make_demo_montage.py  # 1~3분 합본",
         "",
         "# (선택) 실험 표 재현 · 그림 · 보고서",
         "python scripts/run_experiments.py",

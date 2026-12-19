@@ -45,7 +45,9 @@ def run_pose(path):
         if not ok:
             break
         res = pose.process(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
-        frames.append(fr)
+        # 원본 해상도(1080x1920, 60 fps 1분 = 22 GB)를 그대로 쌓으면 메모리가 부족하므로 높이 720 으로 줄여 보관
+        h, w = fr.shape[:2]
+        frames.append(cv2.resize(fr, (round(w * 720 / h), 720)) if h > 720 else fr)
         if res.pose_world_landmarks:
             world.append([(l.x, -l.y, l.z) for l in res.pose_world_landmarks.landmark])
             img.append([(l.x, l.y) for l in res.pose_landmarks.landmark])
@@ -110,13 +112,17 @@ def render(path, out_path, model, cfg, mu, sd, truth=None):
         wrong = truth is not None and name != truth
         # 상단 라벨 띠
         cv2.rectangle(canvas, (0, 0), (VW, 70), COLORS[name], -1)
-        cv2.putText(canvas, f"{NAMES[name]}  {p[k] * 100:.0f}%", (18, 50), cv2.FONT_HERSHEY_DUPLEX, 1.4,
-                    (255, 255, 255), 2, cv2.LINE_AA)
+        label = f"{NAMES[name]}  {p[k] * 100:.0f}%"
+        tw = cv2.getTextSize(label, cv2.FONT_HERSHEY_DUPLEX, 1.4, 2)[0][0]
+        fs = min(1.4, 1.4 * (VW - 36) / tw)          # 세로 영상(폭이 좁음)에서도 띠 안에 들어가도록
+        cv2.putText(canvas, label, (18, 50), cv2.FONT_HERSHEY_DUPLEX, fs, (255, 255, 255), 2, cv2.LINE_AA)
         if not det[t]:
-            cv2.putText(canvas, "no pose", (18, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
+            cv2.putText(canvas, "no pose", (18, 165), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
         if wrong:
             cv2.rectangle(canvas, (2, 2), (VW - 3, H - 3), (0, 0, 255), 8)
-            cv2.putText(canvas, "WRONG", (VW - 170, 50), cv2.FONT_HERSHEY_DUPLEX, 1.2, (0, 0, 255), 3, cv2.LINE_AA)
+            # 세로 영상은 폭이 좁아 위 띠와 겹치므로 띠 바로 아래 왼쪽에 빨간 상자로 표시
+            cv2.rectangle(canvas, (12, 82), (178, 128), (0, 0, 220), -1)
+            cv2.putText(canvas, "WRONG", (22, 117), cv2.FONT_HERSHEY_DUPLEX, 1.1, (255, 255, 255), 2, cv2.LINE_AA)
         # 오른쪽 패널
         x0 = VW + 25
         cv2.putText(canvas, "Prediction", (x0, 45), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (235, 235, 235), 2)
