@@ -4,7 +4,7 @@ MediaPipe BlazePose 3D 키포인트로 **스쿼트 · 런지 · 점핑잭**을 �
 스쿼트와 런지는 둘 다 "무릎을 굽혔다 펴는" 동작이라 헷갈리기 쉬운 쌍이고, 점핑잭은 팔·다리를 함께 쓰는 대조군이다.
 
 - 학습·검증: [UCF101](https://www.crcv.ucf.edu/data/UCF101.php) (Soomro et al., 2012)의 `BodyWeightSquats`(112) · `Lunges`(127) · `JumpingJack`(123) 클립
-- 테스트: 직접 촬영한 영상 (학습·검증에 쓰지 않음)
+- 테스트: 인터넷 공개 운동 영상 6개 (허리 디스크 부상으로 직접 촬영하지 못함, 학습·검증에 쓰지 않음)
 - 최종 모델: 몸 기준 좌표 정규화 + 1D 시간 CNN (실험 E4) — 5겹 그룹 교차검증 영상 정확도 **0.959** (베이스라인 MLP 0.934)
 
 ## 1. 설치
@@ -68,7 +68,7 @@ pip install -r requirements.txt
 
 ## 5. 테스트 (처음 보는 영상 6개)
 
-학습·검증·설정 선택에 쓰지 않은 인터넷 공개 운동 영상 6개 (UCF101 에 없는 사람·장소·카메라). 영상 파일은 레포에 넣지 않고 키포인트만 넣었다.
+허리 디스크 부상으로 직접 촬영할 수 없어, 학습·검증·설정 선택에 쓰지 않은 인터넷 공개 운동 영상 6개 (UCF101 에 없는 사람·장소·카메라). 영상 파일은 레포에 넣지 않고 키포인트만 넣었다.
 
 | 영상 | 정답 | 최종 E4 | 베이스라인 E0 |
 |---|---|---|---|
@@ -90,7 +90,7 @@ pip install -r requirements.txt
 
 ```
 data/raw_keypoints/<class>/*.npz   UCF101 키포인트 (BlazePose world landmark, 수업 제공 형식)
-data/test_keypoints/<class>/*.npz  직접 촬영 테스트 영상 키포인트
+data/test_keypoints/<class>/*.npz  테스트 영상 키포인트
 data/ucf101_manifest.csv           클립 ↔ 클래스 ↔ 그룹
 utils/action_lib.py                전처리·특징·모델·학습/평가
 scripts/                           p0 ~ p6, run_experiments.py
